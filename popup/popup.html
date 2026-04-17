@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Context Rollup</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="hero">
+        <h1>Context Rollup</h1>
+        <p>Compress long chats into a structured card.</p>
+      </header>
+
+      <section class="controls">
+        <button id="captureBtn">Capture Current Page</button>
+        <button id="selectionBtn" class="secondary">Use Selection</button>
+        <button id="generateBtn">Generate Card</button>
+      </section>
+
+      <section class="settings-inline">
+        <label>
+          Recent turns
+          <input id="recentTurnsCount" type="number" min="1" max="12" value="4" />
+        </label>
+        <label>
+          Budget
+          <input id="contextBudgetTokens" type="number" min="200" max="8000" value="1200" />
+        </label>
+        <label>
+          Mode
+          <select id="summaryMode">
+            <option value="local">Local</option>
+            <option value="api">API</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="session">
+        <div class="meta">
+          <span id="statusText">Waiting for capture...</span>
+          <button id="clearBtn" class="linkish">Clear</button>
+        </div>
+        <textarea id="cardOutput" placeholder="Generated Context Card will appear here."></textarea>
+      </section>
+
+      <footer class="footer">
+        <a href="#" id="copyBtn">Copy</a>
+        <a href="#" id="openOptionsBtn">Options</a>
+      </footer>
+    </main>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

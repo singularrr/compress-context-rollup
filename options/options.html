@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Context Rollup Options</title>
+    <style>
+      body {
+        margin: 0;
+        font: 15px/1.5 "Segoe UI", sans-serif;
+        color: #1f2937;
+        background: linear-gradient(180deg, #fdfcf7 0%, #f4efe4 100%);
+      }
+      main {
+        max-width: 860px;
+        margin: 0 auto;
+        padding: 32px 20px 48px;
+      }
+      h1 {
+        margin-bottom: 8px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: rgba(255, 255, 255, 0.84);
+        border: 1px solid #e8dbc5;
+        border-radius: 18px;
+        padding: 16px;
+      }
+      label {
+        display: block;
+        margin-bottom: 12px;
+      }
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 10px 12px;
+        margin-top: 6px;
+        border: 1px solid #dccfb7;
+        border-radius: 12px;
+        box-sizing: border-box;
+      }
+      button {
+        margin-top: 16px;
+        padding: 12px 16px;
+        border: none;
+        border-radius: 999px;
+        background: #0f766e;
+        color: white;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      #saveStatus {
+        margin-left: 12px;
+        color: #6b7280;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Context Rollup Options</h1>
+      <p>Configure local rollup behavior and optional API-based abstractive summarization.</p>
+
+      <div class="grid">
+        <section class="card">
+          <h2>Core Settings</h2>
+          <label>
+            Context budget (tokens)
+            <input id="contextBudgetTokens" type="number" min="200" max="8000" />
+          </label>
+          <label>
+            Keep last N turns verbatim
+            <input id="recentTurnsCount" type="number" min="1" max="12" />
+          </label>
+          <label>
+            Default mode
+            <select id="summaryMode">
+              <option value="local">Local extractive</option>
+              <option value="api">LLM-assisted abstractive</option>
+            </select>
+          </label>
+          <label>
+            Target sites (one per line)
+            <textarea id="targetSites" rows="5"></textarea>
+          </label>
+          <label>
+            <input id="autoRun" type="checkbox" />
+            Auto-capture when DOM changes
+          </label>
+        </section>
+
+        <section class="card">
+          <h2>Optional API</h2>
+          <label>
+            API endpoint
+            <input id="apiEndpoint" type="url" placeholder="https://api.example.com/v1/chat/completions" />
+          </label>
+          <label>
+            API model
+            <input id="apiModel" type="text" placeholder="gpt-4.1-mini or compatible model" />
+          </label>
+          <label>
+            API key
+            <input id="apiKey" type="password" placeholder="Stored in chrome.storage.local" />
+          </label>
+          <label>
+            <input id="redactSecrets" type="checkbox" />
+            Redact obvious secrets before external API calls
+          </label>
+        </section>
+      </div>
+
+      <button id="saveBtn">Save Settings</button>
+      <span id="saveStatus"></span>
+    </main>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>
