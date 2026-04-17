@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Context Rollup Options</title>
+    <title data-i18n="optionsDocumentTitle">Context Rollup Options</title>
     <style>
       body {
         margin: 0;
@@ -62,59 +62,81 @@
   </head>
   <body>
     <main>
-      <h1>Context Rollup Options</h1>
-      <p>Configure local rollup behavior and optional API-based abstractive summarization.</p>
+      <h1 data-i18n="optionsHeading">Context Rollup Options</h1>
+      <p data-i18n="optionsTagline">Configure local rollup behavior and optional API-based abstractive summarization.</p>
 
       <div class="grid">
         <section class="card">
-          <h2>Core Settings</h2>
+          <h2 data-i18n="coreSettings">Core Settings</h2>
           <label>
-            Context budget (tokens)
-            <input id="contextBudgetTokens" type="number" min="200" max="8000" />
-          </label>
-          <label>
-            Keep last N turns verbatim
-            <input id="recentTurnsCount" type="number" min="1" max="12" />
-          </label>
-          <label>
-            Default mode
-            <select id="summaryMode">
-              <option value="local">Local extractive</option>
-              <option value="api">LLM-assisted abstractive</option>
+            <span data-i18n="languageLabel">Language</span>
+            <select id="language">
+              <option value="en" data-i18n="languageOptionEnglish">English</option>
+              <option value="zh-CN" data-i18n="languageOptionChinese">Simplified Chinese</option>
             </select>
           </label>
           <label>
-            Target sites (one per line)
+            <span data-i18n="contextBudgetTokens">Context budget (tokens)</span>
+            <input id="contextBudgetTokens" type="number" min="200" max="8000" />
+          </label>
+          <label>
+            <span data-i18n="keepLastNTurnsVerbatim">Keep last N turns verbatim</span>
+            <input id="recentTurnsCount" type="number" min="1" max="12" />
+          </label>
+          <label>
+            <span data-i18n="defaultMode">Default mode</span>
+            <select id="summaryMode">
+              <option value="local" data-i18n="localMode">Local</option>
+              <option value="api" data-i18n="apiMode">API</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="targetSites">Target sites (one per line)</span>
             <textarea id="targetSites" rows="5"></textarea>
           </label>
           <label>
             <input id="autoRun" type="checkbox" />
-            Auto-capture when DOM changes
+            <span data-i18n="autoCaptureWhenDomChanges">Auto-capture when DOM changes</span>
           </label>
         </section>
 
         <section class="card">
-          <h2>Optional API</h2>
+          <h2 data-i18n="optionalApi">Optional API</h2>
           <label>
-            API endpoint
-            <input id="apiEndpoint" type="url" placeholder="https://api.example.com/v1/chat/completions" />
+            <span data-i18n="apiEndpoint">API endpoint</span>
+            <input
+              id="apiEndpoint"
+              type="url"
+              data-i18n-placeholder="placeholderApiEndpoint"
+              placeholder="https://api.example.com/v1/chat/completions"
+            />
           </label>
           <label>
-            API model
-            <input id="apiModel" type="text" placeholder="gpt-4.1-mini or compatible model" />
+            <span data-i18n="apiModel">API model</span>
+            <input
+              id="apiModel"
+              type="text"
+              data-i18n-placeholder="placeholderApiModel"
+              placeholder="gpt-4.1-mini or compatible model"
+            />
           </label>
           <label>
-            API key
-            <input id="apiKey" type="password" placeholder="Stored in chrome.storage.local" />
+            <span data-i18n="apiKey">API key</span>
+            <input
+              id="apiKey"
+              type="password"
+              data-i18n-placeholder="placeholderApiKey"
+              placeholder="Stored in chrome.storage.local"
+            />
           </label>
           <label>
             <input id="redactSecrets" type="checkbox" />
-            Redact obvious secrets before external API calls
+            <span data-i18n="redactSecretsBeforeExternalApiCalls">Redact obvious secrets before external API calls</span>
           </label>
         </section>
       </div>
 
-      <button id="saveBtn">Save Settings</button>
+      <button id="saveBtn" data-i18n="saveSettings">Save Settings</button>
       <span id="saveStatus"></span>
     </main>
     <script type="module" src="options.js"></script>

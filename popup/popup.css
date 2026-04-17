@@ -28,8 +28,24 @@ body {
   font-size: 22px;
 }
 
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .hero p {
   margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.language-switch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 120px;
+  font-size: 12px;
   color: var(--muted);
 }
 
@@ -132,4 +148,14 @@ textarea {
   color: var(--accent);
   text-decoration: none;
   font-weight: 600;
+}
+
+@media (max-width: 520px) {
+  .hero-top {
+    flex-direction: column;
+  }
+
+  .language-switch {
+    width: 100%;
+  }
 }

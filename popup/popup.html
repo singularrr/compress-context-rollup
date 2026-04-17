@@ -3,51 +3,66 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Context Rollup</title>
+    <title data-i18n="popupDocumentTitle">Context Rollup</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
     <main class="app">
       <header class="hero">
-        <h1>Context Rollup</h1>
-        <p>Compress long chats into a structured card.</p>
+        <div class="hero-top">
+          <div>
+            <h1 data-i18n="appName">Context Rollup</h1>
+            <p data-i18n="popupTagline">Compress long chats into a structured card.</p>
+          </div>
+          <label class="language-switch">
+            <span data-i18n="languageLabel">Language</span>
+            <select id="languageSelect" aria-label="Language" data-i18n-aria-label="languageLabel">
+              <option value="en" data-i18n="languageOptionEnglish">English</option>
+              <option value="zh-CN" data-i18n="languageOptionChinese">Simplified Chinese</option>
+            </select>
+          </label>
+        </div>
       </header>
 
       <section class="controls">
-        <button id="captureBtn">Capture Current Page</button>
-        <button id="selectionBtn" class="secondary">Use Selection</button>
-        <button id="generateBtn">Generate Card</button>
+        <button id="captureBtn" data-i18n="captureCurrentPage">Capture Current Page</button>
+        <button id="selectionBtn" class="secondary" data-i18n="useSelection">Use Selection</button>
+        <button id="generateBtn" data-i18n="generateCard">Generate Card</button>
       </section>
 
       <section class="settings-inline">
         <label>
-          Recent turns
+          <span data-i18n="recentTurns">Recent turns</span>
           <input id="recentTurnsCount" type="number" min="1" max="12" value="4" />
         </label>
         <label>
-          Budget
+          <span data-i18n="budget">Budget</span>
           <input id="contextBudgetTokens" type="number" min="200" max="8000" value="1200" />
         </label>
         <label>
-          Mode
+          <span data-i18n="mode">Mode</span>
           <select id="summaryMode">
-            <option value="local">Local</option>
-            <option value="api">API</option>
+            <option value="local" data-i18n="localMode">Local</option>
+            <option value="api" data-i18n="apiMode">API</option>
           </select>
         </label>
       </section>
 
       <section class="session">
         <div class="meta">
-          <span id="statusText">Waiting for capture...</span>
-          <button id="clearBtn" class="linkish">Clear</button>
+          <span id="statusText" data-i18n="waitingForCapture">Waiting for capture...</span>
+          <button id="clearBtn" class="linkish" data-i18n="clear">Clear</button>
         </div>
-        <textarea id="cardOutput" placeholder="Generated Context Card will appear here."></textarea>
+        <textarea
+          id="cardOutput"
+          data-i18n-placeholder="generatedCardPlaceholder"
+          placeholder="Generated Context Card will appear here."
+        ></textarea>
       </section>
 
       <footer class="footer">
-        <a href="#" id="copyBtn">Copy</a>
-        <a href="#" id="openOptionsBtn">Options</a>
+        <a href="#" id="copyBtn" data-i18n="copy">Copy</a>
+        <a href="#" id="openOptionsBtn" data-i18n="options">Options</a>
       </footer>
     </main>
     <script type="module" src="popup.js"></script>

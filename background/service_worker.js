@@ -4,8 +4,12 @@ import {
   createEmptySummaryState,
   mergePinnedItems
 } from "../shared/summarizer.js";
+import {
+  detectPreferredLanguage,
+  normalizeLanguage
+} from "../shared/i18n.js";
 
-const DEFAULT_SETTINGS = {
+const DEFAULT_SETTINGS = Object.freeze({
   contextBudgetTokens: 1200,
   recentTurnsCount: 4,
   summaryMode: "local",
@@ -15,8 +19,9 @@ const DEFAULT_SETTINGS = {
   apiModel: "",
   apiKey: "",
   targetSites: ["chat.openai.com", "chatgpt.com", "claude.ai", "gemini.google.com"],
-  redactSecrets: true
-};
+  redactSecrets: true,
+  language: detectPreferredLanguage()
+});
 
 const DEFAULT_SESSION = {
   pageUrl: "",
@@ -29,9 +34,7 @@ const DEFAULT_SESSION = {
 
 chrome.runtime.onInstalled.addListener(async () => {
   const { settings } = await chrome.storage.local.get(["settings"]);
-  if (!settings) {
-    await chrome.storage.local.set({ settings: DEFAULT_SETTINGS });
-  }
+  await chrome.storage.local.set({ settings: normalizeSettings(settings || {}) });
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -60,8 +63,7 @@ async function handleMessage(message, sender) {
     case "UNPIN_MESSAGE":
       return unpinMessage(message.payload);
     case "SAVE_SETTINGS":
-      await chrome.storage.local.set({ settings: { ...DEFAULT_SETTINGS, ...message.payload } });
-      return { settings: await getSettings() };
+      return saveSettings(message.payload);
     case "GET_SETTINGS":
       return { settings: await getSettings() };
     case "CLEAR_SESSION":
@@ -73,7 +75,14 @@ async function handleMessage(message, sender) {
 
 async function getSettings() {
   const { settings } = await chrome.storage.local.get(["settings"]);
-  return { ...DEFAULT_SETTINGS, ...(settings || {}) };
+  return normalizeSettings(settings || {});
+}
+
+async function saveSettings(patch) {
+  const current = await getSettings();
+  const nextSettings = normalizeSettings({ ...current, ...(patch || {}) });
+  await chrome.storage.local.set({ settings: nextSettings });
+  return { settings: nextSettings };
 }
 
 async function getSessionMap() {
@@ -232,4 +241,32 @@ function sanitizeText(text) {
     .replace(/\s+\n/g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
+}
+
+function normalizeSettings(settings) {
+  return {
+    ...DEFAULT_SETTINGS,
+    ...settings,
+    contextBudgetTokens: clampNumber(settings.contextBudgetTokens, DEFAULT_SETTINGS.contextBudgetTokens, 200, 8000),
+    recentTurnsCount: clampNumber(settings.recentTurnsCount, DEFAULT_SETTINGS.recentTurnsCount, 1, 12),
+    summaryMode: settings.summaryMode === "api" ? "api" : DEFAULT_SETTINGS.summaryMode,
+    autoRun: Boolean(settings.autoRun),
+    apiEndpoint: String(settings.apiEndpoint || ""),
+    apiModel: String(settings.apiModel || ""),
+    apiKey: String(settings.apiKey || ""),
+    targetSites: Array.isArray(settings.targetSites)
+      ? settings.targetSites.map((site) => String(site).trim()).filter(Boolean)
+      : [...DEFAULT_SETTINGS.targetSites],
+    redactSecrets: settings.redactSecrets !== false,
+    language: normalizeLanguage(settings.language || DEFAULT_SETTINGS.language)
+  };
+}
+
+function clampNumber(value, fallback, min, max) {
+  const numericValue = Number(value);
+  if (!Number.isFinite(numericValue)) {
+    return fallback;
+  }
+
+  return Math.min(Math.max(numericValue, min), max);
 }

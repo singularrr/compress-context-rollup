@@ -1,3 +1,9 @@
+import {
+  localizeMessageRole,
+  normalizeLanguage,
+  translate
+} from "./i18n.js";
+
 export function createEmptySummaryState() {
   return {
     processedMessageIds: [],
@@ -52,9 +58,10 @@ export async function buildContextCard({ session, settings, mode }) {
   const recentMessages = messages.slice(-recentTurnsCount);
   const pinnedMessages = messages.filter((message) => session.pinnedMessageIds.includes(message.id));
   const localRollup = session.summaryState?.rollup || createEmptySummaryState().rollup;
+  const language = normalizeLanguage(settings.language);
 
   let cardData = {
-    goal: inferGoal(messages, localRollup),
+    goal: inferGoal(messages, localRollup, language),
     keyFacts: localRollup.keyFacts,
     decisions: localRollup.decisions,
     openQuestions: localRollup.openQuestions,
@@ -70,11 +77,12 @@ export async function buildContextCard({ session, settings, mode }) {
         settings
       });
     } catch (error) {
-      cardData.warnings = [`API summary failed, fell back to local mode: ${error.message}`];
+      cardData.warnings = [translate(language, "apiSummaryFailedFallback", { message: error.message })];
     }
   }
 
   return formatContextCard({
+    language,
     pageTitle: session.title,
     pageUrl: session.pageUrl,
     generatedAt: new Date().toISOString(),
@@ -215,13 +223,13 @@ function estimateRollupChars(rollup) {
   ].join("\n").length;
 }
 
-function inferGoal(messages, rollup) {
+function inferGoal(messages, rollup, language) {
   if (rollup.goal) {
     return rollup.goal;
   }
 
   const firstUser = messages.find((message) => message.role === "user");
-  return firstUser ? truncateSentence(firstUser.text, 180) : "Continue the task using the compressed context below.";
+  return firstUser ? truncateSentence(firstUser.text, 180) : translate(language, "inferGoalFallback");
 }
 
 function dedupeItems(items) {
@@ -229,6 +237,7 @@ function dedupeItems(items) {
 }
 
 function formatContextCard({
+  language,
   pageTitle,
   pageUrl,
   generatedAt,
@@ -243,58 +252,65 @@ function formatContextCard({
   warnings
 }) {
   const sections = [
-    "# Context Card",
-    `Source: ${pageTitle || "Untitled"} (${pageUrl || "unknown"})`,
-    `Generated: ${generatedAt}`,
+    `# ${translate(language, "cardTitle")}`,
+    translate(language, "cardSource", {
+      title: pageTitle || translate(language, "cardUntitled"),
+      url: pageUrl || translate(language, "cardUnknown")
+    }),
+    translate(language, "cardGenerated", { generatedAt }),
     "",
-    "## Goal",
-    goal || "Not explicitly stated.",
+    `## ${translate(language, "cardGoal")}`,
+    goal || translate(language, "cardNotExplicitlyStated"),
     "",
-    "## Key Facts",
-    renderList(keyFacts),
+    `## ${translate(language, "cardKeyFacts")}`,
+    renderList(language, keyFacts),
     "",
-    "## Decisions",
-    renderList(decisions),
+    `## ${translate(language, "cardDecisions")}`,
+    renderList(language, decisions),
     "",
-    "## Open Questions",
-    renderList(openQuestions),
+    `## ${translate(language, "cardOpenQuestions")}`,
+    renderList(language, openQuestions),
     "",
-    "## Constraints",
-    renderList(constraints),
+    `## ${translate(language, "cardConstraints")}`,
+    renderList(language, constraints),
     "",
-    "## Glossary / Entities",
-    renderList(glossary),
+    `## ${translate(language, "cardGlossaryEntities")}`,
+    renderList(language, glossary),
     "",
-    "## Pinned Messages",
-    renderMessages(pinnedMessages),
+    `## ${translate(language, "cardPinnedMessages")}`,
+    renderMessages(language, pinnedMessages),
     "",
-    "## Recent Turns (Verbatim)",
-    renderMessages(recentMessages)
+    `## ${translate(language, "cardRecentTurnsVerbatim")}`,
+    renderMessages(language, recentMessages)
   ];
 
   if (warnings?.length) {
-    sections.push("", "## Warnings", renderList(warnings));
+    sections.push("", `## ${translate(language, "cardWarnings")}`, renderList(language, warnings));
   }
 
   return sections.join("\n");
 }
 
-function renderList(items) {
+function renderList(language, items) {
   if (!items || !items.length) {
-    return "- None";
+    return `- ${translate(language, "cardNone")}`;
   }
 
-  return items.map((item) => `- ${item}`).join("\n");
+  return items.map((item) => `- ${localizeListItem(language, item)}`).join("\n");
 }
 
-function renderMessages(messages) {
+function renderMessages(language, messages) {
   if (!messages || !messages.length) {
-    return "- None";
+    return `- ${translate(language, "cardNone")}`;
   }
 
   return messages
-    .map((message) => `- [${message.role}] ${truncateSentence(message.text, 500)}`)
+    .map((message) => `- [${localizeMessageRole(language, message.role)}] ${truncateSentence(message.text, 500)}`)
     .join("\n");
+}
+
+function localizeListItem(language, item) {
+  return String(item || "").replace("[Needs confirmation]", `[${translate(language, "needsConfirmation")}]`);
 }
 
 async function fetchAbstractiveSummary({ messages, localRollup, settings }) {
